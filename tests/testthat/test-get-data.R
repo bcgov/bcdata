@@ -277,3 +277,23 @@ test_that("bcdc_get_data returns a list object when resource has a json extensio
   skip_on_cran()
   expect_type(bcdc_get_data("8e24f2bc-ab7a-49df-9418-539387180f33"), "list")
 })
+
+test_that("kml is no longer supported by bcdc_read_functions", {
+  funs <- bcdc_read_functions()
+  expect_false("kml" %in% funs$format)
+
+  res <- resource_to_tibble(list(list(
+    name = "test.kml",
+    url = "https://example.com/test.kml",
+    id = "test-id",
+    format = "kml",
+    package_id = "test-pkg",
+    resource_storage_location = "catalogue data store"
+  )))
+  expect_false(res$bcdata_available)
+
+  expect_error(
+    read_from_url(res),
+    "Reading kml files is not currently supported in bcdata."
+  )
+})
